@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Samodrei — Login</title>
+    <link href="css/styles.css" rel="stylesheet" />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background: var(--bg-light);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      style="
+        width: 360px;
+        background: white;
+        padding: 28px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      "
+    >
+      <h2 style="margin-bottom: 15px">Welcome back</h2>
+      <input
+        id="email"
+        placeholder="Email"
+        style="
+          width: 100%;
+          padding: 10px;
+          margin-bottom: 10px;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+        "
+      />
+      <input
+        id="password"
+        placeholder="Password"
+        type="password"
+        style="
+          width: 100%;
+          padding: 10px;
+          margin-bottom: 12px;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+        "
+      />
+      <div style="display: flex; gap: 10px">
+        <button class="btn btn-primary" onclick="doLogin()">Login</button>
+        <a
+          href="register.html"
+          style="align-self: center; color: var(--primary)"
+          >Register</a
+        >
+      </div>
+      <div style="margin-top: 12px; color: var(--text-muted); font-size: 13px">
+        Please login with your registered email and password.
+      </div>
+    </div>
+
+    <script>
+      async function doLogin() {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!email || !password) {
+          alert("Please enter both email and password");
+          return;
+        }
+
+        try {
+          const res = await fetch("http://localhost:8000/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) throw new Error(data.message);
+
+          // Save token and user info
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+
+          alert(data.message); // "Login successful"
+          window.location.href = "index.html";
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+    </script>
+  </body>
+</html>

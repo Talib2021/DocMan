@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samodrei - AI Document Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg-light: #f9fafb;
+            --sidebar-width: 260px;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --accent-blue: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .logo-area { padding: 0 24px 30px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .logo-main { color: var(--primary-dark); font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
+        .logo-sub { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+
+        .nav-list { list-style: none; flex: 1; }
+        .nav-item { 
+            padding: 12px 24px; 
+            cursor: pointer; 
+            color: var(--text-muted); 
+            font-size: 14px; 
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .nav-item:hover { background: #f3f4f6; color: var(--primary-dark); }
+        .nav-item.active { background: #ecfdf5; color: var(--primary-dark); border-right: 4px solid var(--primary); }
+        .nav-icon { margin-right: 12px; font-size: 18px; }
+
+        /* Main Layout */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .header {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .content-area { flex: 1; padding: 30px; overflow-y: auto; }
+        .screen { display: none; max-width: 1100px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Components */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 24px; border-radius: 12px; border: 1px solid var(--border); }
+        .stat-val { font-size: 28px; font-weight: 700; color: var(--primary-dark); }
+        .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+        .btn { 
+            padding: 10px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; 
+            transition: 0.2s; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: #f9fafb; }
+
+        .table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+        .table th { text-align: left; padding: 15px; background: #f9fafb; font-size: 13px; color: var(--text-muted); }
+        .table td { padding: 15px; border-top: 1px solid var(--border); font-size: 14px; }
+
+        .upload-zone {
+            border: 2px dashed var(--primary); background: #f0fdf4; padding: 60px; text-align: center;
+            border-radius: 16px; margin-bottom: 30px; cursor: pointer;
+        }
+
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .status-uploaded { background: #e5e7eb; color: #374151; }
+        .status-processed { background: #dbeafe; color: #1e40af; }
+        .status-extracted { background: #d1fae5; color: #065f46; }
+
+        /* Specific Screen Styles */
+        .preview-box { background: #525659; border-radius: 8px; height: 500px; display: flex; align-items: center; justify-content: center; color: white; position: relative; }
+        .dual-view { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .prompt-area { width: 100%; height: 200px; padding: 15px; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; margin-bottom: 20px; }
+        
+        .query-container { max-width: 800px; margin: 0 auto; }
+        .answer-block { background: white; padding: 30px; border-radius: 12px; border-left: 6px solid var(--primary); margin-top: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .traceability { font-size: 13px; background: #f3f4f6; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 3px solid var(--accent-blue); }
+
+        .doc-chip {
+            display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 50px;
+            background: #fff; border: 1px solid var(--border); cursor: pointer; font-size: 13px; margin: 5px; transition: 0.2s;
+        }
+        .doc-chip.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-area">
+            <div class="logo-main">Samodrei</div>
+            <div class="logo-sub">AI Agents for Pharma</div>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-item active" onclick="nav('screen-dashboard', this)"><span class="nav-icon">📊</span> Dashboard</li>
+            <li class="nav-item" onclick="nav('screen-upload', this)"><span class="nav-icon">📁</span> Documents</li>
+            <li class="nav-item" onclick="nav('screen-preprocess', this)"><span class="nav-icon">⚙️</span> Pre-Processing</li>
+            <li class="nav-item" onclick="nav('screen-extract', this)"><span class="nav-icon">🧪</span> Extraction</li>
+            <li class="nav-item" onclick="nav('screen-query', this)"><span class="nav-icon">💬</span> Query Intelligence</li>
+            <li class="nav-item" onclick="nav('screen-audit', this)"><span class="nav-icon">📑</span> Audit Logs</li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="header">
+            <div style="font-weight: 600; color: var(--text-muted)">Workspace / <span style="color: var(--text-main)">Project Genesis</span></div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span style="font-size: 14px; font-weight: 500;">Admin User</span>
+                <div style="width: 35px; height: 35px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">A</div>
+            </div>
+        </header>
+
+        <main class="content-area">
+            
+            <div id="screen-dashboard" class="screen active">
+                <h2 style="margin-bottom: 20px;">Welcome back 👋</h2>
+                <div class="card-grid">
+                    <div class="stat-card">
+                        <div class="stat-val">12</div>
+                        <div class="stat-label">Documents Uploaded</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">8</div>
+                        <div class="stat-label">Documents Processed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">420</div>
+                        <div class="stat-label">Extracted Records</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">21</div>
+                        <div class="stat-label">Queries Run</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">Recent Activity</h3>
+                <div class="table">
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="nav('screen-query')">
+                        <strong>Query executed:</strong> "Is termination clause present?" <span style="color: var(--text-muted); float: right;">2 mins ago</span>
+                    </div>
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border);">
+                        <strong>Clinical SOP</strong> extracted successfully <span style="color: var(--text-muted); float: right;">1 hour ago</span>
+                    </div>
+                    <div style="padding: 15px;">
+                        <strong>Contract_A.pdf</strong> uploaded by Admin <span style="color: var(--text-muted); float: right;">3 hours ago</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-upload" class="screen">
+                <h2 style="margin-bottom: 20px;">Document Management</h2>
+                <div class="upload-zone">
+                    <div style="font-size: 40px; margin-bottom: 10px;">📤</div>
+                    <h3>Drag & Drop Documents</h3>
+                    <p style="color: var(--text-muted)">Supported: PDF, DOCX, TXT, JPG, PNG</p>
+                </div>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Type</th>
+                            <th>Pages</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Contract_A.pdf</td>
+                            <td>PDF</td>
+                            <td>12</td>
+                            <td><span class="status-badge status-uploaded">Uploaded</span></td>
+                            <td><button class="btn btn-outline" onclick="nav('screen-preview')">View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Policy_Scan.jpg</td>
+                            <td>Image</td>
+                            <td>1</td>
+                            <td><span class="status-badge status-processed">Pre-Processed</span></td>
+                            <td><button class="btn btn-outline">Process</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="screen-preview" class="screen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Previewing: Contract_A.pdf</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" onclick="nav('screen-upload')">Back</button>
+                        <button class="btn btn-primary" onclick="nav('screen-preprocess')">Pre-Process</button>
+                    </div>
+                </div>
+                <div class="preview-box">
+                    <p>Page 1 of 12</p>
+                </div>
+            </div>
+
+            <div id="screen-preprocess" class="screen">
+                <h2 style="margin-bottom: 20px;">Enhance Quality</h2>
+                <div class="dual-view">
+                    <div class="preview-box" style="height:300px; background:#ddd">Original</div>
+                    <div class="preview-box" style="height:300px; background:#fff; color:#333">Enhanced</div>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 12px; margin-top: 20px;">
+                    <h3>Controls</h3>
+                    <div style="margin: 15px 0;">
+                        <label><input type="checkbox" checked> Enhance Clarity</label><br>
+                        <label><input type="checkbox" checked> Remove Noise</label>
+                    </div>
+                    <button class="btn btn-primary">Run</button>
+                    <button class="btn btn-outline" onclick="nav('screen-extract')">Extract</button>
+                </div>
+            </div>
+
+            <div id="screen-extract" class="screen">
+                <h2 style="margin-bottom: 20px;">Prompt Formatting</h2>
+                <textarea class="prompt-area" placeholder="Enter extraction prompt..."></textarea>
+                <button class="btn btn-primary" onclick="nav('screen-extract-viewer')">Extract</button>
+            </div>
+
+            <div id="screen-extract-viewer" class="screen">
+                <h2 style="margin-bottom: 20px;">Extracted Records</h2>
+                <div class="stat-card">
+                    <h3>Termination Clause</h3>
+                    <p>Agreement ends with 30 days notice.</p>
+                    <div class="traceability">Contract_A.pdf – Page 4</div>
+                </div>
+            </div>
+
+            <div id="screen-query" class="screen">
+                <h2 style="margin-bottom: 10px;">Query Intelligence</h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Select documents to include in your query</p>
+                
+                <div style="margin-bottom: 30px;">
+                    <div class="doc-chip selected">Contract_A.pdf</div>
+                    <div class="doc-chip selected">Clinical_SOP.pdf</div>
+                    <div class="doc-chip">Policy_Scan.jpg</div>
+                </div>
+
+                <div class="query-container">
+                    <div style="display: flex; gap: 10px; background: white; padding: 10px; border-radius: 50px; border: 1px solid var(--border);">
+                        <input type="text" id="qIn" style="flex: 1; border: none; padding: 0 20px; outline: none;" placeholder="Ask a question...">
+                        <button class="btn btn-primary" style="border-radius: 50px;" onclick="runQuery()">Run Query</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-answer" class="screen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Answer & Traceability</h2>
+                    <button class="btn btn-outline" onclick="nav('screen-query')">New Query</button>
+                </div>
+                
+                <div class="answer-block">
+                    <span class="status-badge" style="background:#dbeafe; color:#1e40af; margin-bottom:10px; display:inline-block">Direct</span>
+                    <h3 id="ans-txt" style="margin-bottom:15px;">Yes, a termination clause exists.</h3>
+                    
+                    <h4 style="font-size:14px;">Reasoning:</h4>
+                    <p style="color: var(--text-muted); margin-bottom:20px;">The system found a matching clause in Section 5.</p>
+                    
+                    <div class="traceability">
+                        <strong>Source Reference:</strong><br>
+                        • Contract_A.pdf – Section 5, Page 4
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-audit" class="screen">
+                <h2 style="margin-bottom: 20px;">Audit Logs</h2>
+                <div class="table">
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border);">10:21 AM – Contract_A.pdf uploaded</div>
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border);">10:30 AM – Query executed</div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        function nav(id, el) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                el.classList.add('active');
+            }
+        }
+
+        function runQuery() {
+            const val = document.getElementById('qIn').value;
+            if(!val) return;
+            nav('screen-answer');
+            document.getElementById('ans-txt').innerText = "Analyzing: " + val;
+            setTimeout(() => {
+                document.getElementById('ans-txt').innerText = "Yes, a termination clause exists. It requires 30 days notice.";
+            }, 800);
+        }
+    </script>
+</body>
+</html>

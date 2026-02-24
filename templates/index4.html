@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Samodrei - AI Document Intelligence</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      /* Ensure images/PDFs fit within preview boxes */
+      .preview-box img,
+      .preview-box canvas {
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
+        margin: 0 auto;
+      }
+
+      /* Dual view responsive */
+      .dual-view {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      .preview-box {
+        flex: 1;
+        min-width: 250px;
+        height: 300px;
+        overflow: auto;
+        text-align: center;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+      }
+
+      /* Controls panel */
+      .controls-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-top: 20px;
+        clear: both;
+      }
+
+      /* Uploaded files thumbnails */
+      #fileList {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+
+      #fixedquerysection {
+        padding: 22px;
+        display: flex;
+        gap: 10px;
+      }
+
+      #qIn {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 14px;
+        font-family: "Inter", sans-serif;
+        border: 2px solid black;
+        border-radius: 8px;
+        outline: none;
+        background-color: #ffffff;
+        /* background: red; */
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      /* Focus effect */
+      #qIn:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+
+      /* Placeholder style */
+      #qIn::placeholder {
+        color: #9ca3af;
+      }
+
+      /* Disabled state */
+      #qIn:disabled {
+        background-color: #f3f4f6;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="logo-area">
+        <div class="logo-main">Samodrei</div>
+        <div class="logo-sub">AI Agents for Pharma</div>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active" onclick="nav('screen-dashboard', this)">
+          <span class="nav-icon">📊</span> Dashboard
+        </li>
+        <li class="nav-item" onclick="nav('screen-upload', this)">
+          <span class="nav-icon">📁</span> Documents
+        </li>
+        <li class="nav-item" onclick="nav('screen-preprocess', this)">
+          <span class="nav-icon">⚙️</span> Pre-Processing
+        </li>
+        <li class="nav-item" onclick="nav('screen-extract', this)">
+          <span class="nav-icon">🧪</span> Extraction
+        </li>
+        <li class="nav-item" onclick="nav('screen-query', this)">
+          <span class="nav-icon">💬</span> Query Intelligence
+        </li>
+        <li class="nav-item" onclick="nav('screen-audit', this)">
+          <span class="nav-icon">📑</span> Audit Logs
+        </li>
+      </ul>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="header">
+        <div style="font-weight: 600; color: var(--text-muted)">
+          Workspace /
+          <span style="color: var(--text-main)">Project Genesis</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 15px">
+          <span id="userName" style="font-size: 14px; font-weight: 500"
+            >Admin User</span
+          >
+          <div
+            id="avatar"
+            style="
+              width: 35px;
+              height: 35px;
+              background: var(--primary);
+              border-radius: 50%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: white;
+              font-weight: bold;
+            "
+          >
+            A
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Dashboard Screen -->
+        <div id="screen-dashboard" class="screen active">
+          <h2 style="margin-bottom: 20px">Welcome back 👋</h2>
+          <div class="card-grid">
+            <div class="stat-card">
+              <div class="stat-val" id="stat-documents">0</div>
+              <div class="stat-label">Documents Uploaded</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="stat-processed">0</div>
+              <div class="stat-label">Documents Processed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="stat-records">0</div>
+              <div class="stat-label">Extracted Records</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="stat-queries">0</div>
+              <div class="stat-label">Queries Run</div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom: 15px">Recent Activity</h3>
+          <div class="table" id="recentActivity"></div>
+        </div>
+
+        <!-- Upload Screen -->
+        <div id="screen-upload" class="screen">
+          <h2 style="margin-bottom: 20px">Document Management</h2>
+          <div class="upload-zone" id="uploadZone">
+            <div style="font-size: 40px; margin-bottom: 10px">📤</div>
+            <h3>Drag & Drop Documents</h3>
+            <p style="color: var(--text-muted)">
+              Supported: PDF, DOCX, TXT, JPG, PNG
+            </p>
+            <input type="file" id="fileInput" style="display: none" multiple />
+          </div>
+
+          <table class="table" style="margin-top: 15px">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Type</th>
+                <th>Pages</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="documentsTable"></tbody>
+          </table>
+
+          <div id="documentChips" style="margin-top: 15px"></div>
+        </div>
+
+        <!-- Preprocess / Enhance Quality Screen -->
+        <div id="screen-preprocess" class="screen">
+          <h2 style="margin-bottom: 20px">Enhance Quality</h2>
+
+          <!-- Dual-view preview -->
+          <div class="dual-view">
+            <div class="preview-box" id="originalPreview">Original</div>
+            <div class="preview-box" id="enhancedPreview">Enhanced</div>
+          </div>
+
+          <!-- Controls -->
+          <div class="controls-panel">
+            <h3>Controls</h3>
+            <div style="margin: 15px 0">
+              <label
+                ><input type="checkbox" checked id="enhanceClarity" /> Enhance
+                Clarity</label
+              ><br />
+              <label
+                ><input type="checkbox" checked id="removeNoise" /> Remove
+                Noise</label
+              >
+            </div>
+            <button class="btn btn-primary" onclick="runEnhancement()">
+              Run
+            </button>
+            <button class="btn btn-outline" onclick="nav('screen-extract')">
+              Extract
+            </button>
+          </div>
+
+          <!-- Uploaded Files Panel -->
+          <div class="card">
+            <h3>Uploaded Files</h3>
+            <div id="fileList"></div>
+          </div>
+        </div>
+
+        <!-- Extract Screen -->
+        <!-- <div id="screen-extract" class="screen">
+          <h2 style="margin-bottom: 20px">Prompt Formatting</h2>
+          <textarea
+            class="prompt-area"
+            id="extractPrompt"
+            placeholder="Enter extraction prompt..."
+          ></textarea>
+          <button class="btn btn-primary" onclick="runExtract()">
+            Extract
+          </button>
+        </div> -->
+
+        <div id="screen-extract" class="screen">
+          <h2 style="margin-bottom: 10px">Extraction</h2>
+
+          <!-- Document selector -->
+          <div id="extractDocumentChips" style="margin-bottom: 15px"></div>
+
+          <textarea
+            class="prompt-area"
+            id="extractPrompt"
+            placeholder="Enter extraction prompt..."
+          ></textarea>
+
+          <button class="btn btn-primary" onclick="runExtract()">
+            Extract
+          </button>
+        </div>
+
+        <div id="screen-extract-viewer" class="screen">
+          <h2 style="margin-bottom: 20px">Extracted Records</h2>
+          <div class="stat-card" id="extractResult"></div>
+        </div>
+
+        <div id="screen-query" class="screen">
+          <h2 style="margin-bottom: 10px">Query Intelligence</h2>
+
+          <p style="color: var(--text-muted); margin-bottom: 20px">
+            Select documents to include in your query
+          </p>
+          <div style="margin-bottom: 30px" id="documentChips"></div>
+          <div class="query-container">
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                background: white;
+                padding: 10px;
+                border-radius: 50px;
+                border: 1px solid var(--border);
+              "
+            >
+              <div id="queryDocumentChips" style="margin-bottom: 15px"></div>
+            </div>
+
+            <div id="fixedquerysection">
+              <input
+                type="text"
+                id="qIn"
+                style="
+                  flex: 1;
+                  border: 1px solid black;
+                  padding: 0 20px;
+                  outline: none;
+                "
+                placeholder="Ask a question..."
+              />
+              <button
+                class="btn btn-primary"
+                style="border-radius: 50px"
+                onclick="runQuery()"
+              >
+                Run Query
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="screen-answer" class="screen">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 20px;
+            "
+          >
+            <h2>Answer & Traceability</h2>
+            <button class="btn btn-outline" onclick="nav('screen-query')">
+              New Query
+            </button>
+          </div>
+          <div class="answer-block">
+            <span
+              class="status-badge"
+              id="answerType"
+              style="
+                background: #dbeafe;
+                color: #1e40af;
+                margin-bottom: 10px;
+                display: inline-block;
+              "
+              >Direct</span
+            >
+            <h3 id="ans-txt" style="margin-bottom: 15px">
+              Yes, a termination clause exists.
+            </h3>
+            <h4 style="font-size: 14px">Reasoning:</h4>
+            <p
+              style="color: var(--text-muted); margin-bottom: 20px"
+              id="ans-reason"
+            >
+              The system found a matching clause in Section 5.
+            </p>
+            <div class="traceability" id="ans-trace">
+              <strong>Source Reference:</strong><br />• Contract_A.pdf – Section
+              5, Page 4
+            </div>
+          </div>
+        </div>
+
+        <div id="screen-audit" class="screen">
+          <h2 style="margin-bottom: 20px">Audit Logs</h2>
+          <div class="table" id="auditTable"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.222/pdf.min.js"></script>
+    <script>
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.222/pdf.worker.min.js";
+    </script>
+
+    <!-- JS Files -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/documents.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/query.js"></script>
+    <script src="js/audit.js"></script>
+
+    <script>
+      initApp();
+
+      function nav(screenId, element = null) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+
+        if (element) {
+          document
+            .querySelectorAll(".nav-item")
+            .forEach((i) => i.classList.remove("active"));
+          element.classList.add("active");
+        }
+
+        // Load preprocess files if opening that screen
+        if (screenId === "screen-preprocess") {
+          if (typeof loadFiles === "function") loadFiles();
+        }
+      }
+    </script>
+  </body>
+</html>

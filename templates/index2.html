@@ -1,0 +1,1664 @@
+doc<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocXtract AI - Enterprise Document Extraction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0891b2;
+            --primary-dark: #0e7490;
+            --primary-darker: #155e75;
+            --primary-light: #cffafe;
+            --green: #10b981;
+            --green-dark: #059669;
+            --green-light: #d1fae5;
+            --red: #ef4444;
+            --red-light: #fef2f2;
+            --amber: #f59e0b;
+            --amber-light: #fef3c7;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.5;
+            color: var(--gray-900);
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .header-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-light), #ecfeff);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .logo-text span {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 2px 8px rgba(8, 145, 178, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(8, 145, 178, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--gray-200);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+
+        .btn-xs {
+            padding: 4px 8px;
+            font-size: 10px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 1px solid var(--gray-200);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-300);
+        }
+
+        /* ==================== MAIN LAYOUT ==================== */
+        .main {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1.2fr;
+            gap: 20px;
+            min-height: calc(100vh - 160px);
+        }
+
+        @media (max-width: 1200px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== CARDS ==================== */
+        .card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--gray-50);
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--primary-light), #ecfeff);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .card-badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* ==================== UPLOAD SECTION ==================== */
+        .upload-zone {
+            border: 2px dashed var(--gray-300);
+            border-radius: 10px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 14px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: var(--gray-700);
+            margin-bottom: 4px;
+        }
+
+        .upload-hint {
+            font-size: 11px;
+            color: var(--gray-400);
+        }
+
+        .format-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .format-tag {
+            padding: 2px 6px;
+            background: var(--gray-100);
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--gray-500);
+        }
+
+        /* ==================== BATCH ACTION BAR ==================== */
+        .batch-bar {
+            background: linear-gradient(135deg, var(--primary-light), #ecfeff);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .batch-bar.show {
+            display: block;
+        }
+
+        .batch-status {
+            font-size: 12px;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .batch-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== DOCUMENT QUEUE ==================== */
+        .doc-queue {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .doc-queue-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .doc-card {
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .doc-card:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .doc-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+        }
+
+        .doc-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doc-icon {
+            width: 42px;
+            height: 42px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .doc-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .doc-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-900);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .doc-meta {
+            font-size: 10px;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .doc-status {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-uploaded { background: var(--gray-200); color: var(--gray-600); }
+        .status-preprocessing { background: #dbeafe; color: #1d4ed8; }
+        .status-preprocessed { background: #dbeafe; color: #1d4ed8; }
+        .status-extracting { background: var(--amber-light); color: #b45309; }
+        .status-extracted { background: var(--green-light); color: var(--green-dark); }
+        .status-error { background: var(--red-light); color: var(--red); }
+
+        .doc-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        .doc-actions .btn {
+            flex: 1;
+        }
+
+        /* ==================== PREVIEW SECTION ==================== */
+        .preview-doc-info {
+            background: var(--gray-50);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .preview-doc-info.show {
+            display: block;
+        }
+
+        .preview-doc-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .preview-doc-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .preview-doc-details h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 2px;
+        }
+
+        .preview-doc-details p {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        .preview-doc-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .preview-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .heatmap-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--gray-100);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: var(--gray-300);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(18px);
+        }
+
+        .preview-image-container {
+            flex: 1;
+            background: var(--gray-100);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 280px;
+            overflow: hidden;
+        }
+
+        .preview-image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s;
+        }
+
+        /* Heatmap Overlay */
+        .heatmap-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        .heatmap-overlay.show {
+            display: block;
+            pointer-events: auto;
+        }
+
+        .heatmap-region {
+            position: absolute;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .heatmap-region.high {
+            background: rgba(16, 185, 129, 0.3);
+            border: 2px solid rgba(16, 185, 129, 0.7);
+        }
+
+        .heatmap-region.medium {
+            background: rgba(245, 158, 11, 0.3);
+            border: 2px solid rgba(245, 158, 11, 0.7);
+        }
+
+        .heatmap-region.low {
+            background: rgba(239, 68, 68, 0.3);
+            border: 2px solid rgba(239, 68, 68, 0.7);
+        }
+
+        .heatmap-region:hover {
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        .heatmap-tooltip {
+            position: absolute;
+            background: var(--gray-900);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            z-index: 100;
+            max-width: 220px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .heatmap-tooltip.show {
+            display: block;
+        }
+
+        .tooltip-text {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .tooltip-confidence {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+        }
+
+        .tooltip-bar {
+            flex: 1;
+            height: 5px;
+            background: var(--gray-700);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .tooltip-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .confidence-high { background: var(--green); }
+        .confidence-medium { background: var(--amber); }
+        .confidence-low { background: var(--red); }
+
+        /* Confidence Legend */
+        .confidence-legend {
+            display: flex;
+            gap: 14px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            color: var(--gray-600);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        .legend-dot.high { background: var(--green); }
+        .legend-dot.medium { background: var(--amber); }
+        .legend-dot.low { background: var(--red); }
+
+        /* ==================== EMPTY STATES ==================== */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            color: var(--gray-400);
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 12px;
+        }
+
+        /* ==================== OUTPUT SECTION ==================== */
+        .tabs {
+            display: flex;
+            background: var(--gray-100);
+            border-radius: 8px;
+            padding: 3px;
+            margin-bottom: 14px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 7px 8px;
+            border: none;
+            background: transparent;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-500);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Structured Output */
+        .output-header {
+            background: linear-gradient(135deg, var(--primary-light), #ecfeff);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .output-type-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .output-badge {
+            padding: 3px 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .output-subtitle {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .output-meta {
+            display: flex;
+            gap: 14px;
+            font-size: 10px;
+            color: var(--gray-600);
+        }
+
+        .section {
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-500);
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 8px;
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--gray-100);
+            cursor: pointer;
+            transition: background 0.2s;
+            border-radius: 4px;
+        }
+
+        .field-row:hover {
+            background: var(--gray-50);
+        }
+
+        .field-row.highlight {
+            background: var(--primary-light);
+        }
+
+        .field-label {
+            width: 100px;
+            font-size: 10px;
+            color: var(--gray-500);
+            flex-shrink: 0;
+        }
+
+        .field-value {
+            flex: 1;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .field-confidence {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .field-confidence.high { background: var(--green-light); color: var(--green-dark); }
+        .field-confidence.medium { background: var(--amber-light); color: #b45309; }
+        .field-confidence.low { background: var(--red-light); color: var(--red); }
+
+        .entity-box {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .entity-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+
+        .items-table th {
+            text-align: left;
+            padding: 6px 4px;
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .items-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .totals-box {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 11px;
+        }
+
+        .total-row.grand {
+            border-top: 2px solid var(--gray-300);
+            margin-top: 6px;
+            padding-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .code-block {
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 10px;
+            line-height: 1.5;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            max-height: 350px;
+        }
+
+        .raw-text { background: var(--gray-50); color: var(--gray-700); white-space: pre-wrap; }
+        .json-view { background: var(--gray-900); color: #e5e7eb; }
+        .json-key { color: #7dd3fc; }
+        .json-string { color: #86efac; }
+        .json-number { color: #fca5a5; }
+
+        .table-view table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+
+        .table-view th, .table-view td {
+            padding: 6px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table-view th { background: var(--gray-50); font-weight: 600; color: var(--gray-600); }
+
+        /* ==================== REVIEW PANEL ==================== */
+        .review-panel {
+            display: none;
+            position: fixed;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 380px;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+            z-index: 200;
+            flex-direction: column;
+        }
+
+        .review-panel.show { display: flex; }
+
+        .review-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .review-title { font-size: 14px; font-weight: 700; }
+
+        .review-body { flex: 1; overflow-y: auto; padding: 16px; }
+
+        .review-field {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: 10px;
+        }
+
+        .review-field-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-field-name { font-size: 11px; font-weight: 600; color: var(--gray-700); }
+
+        .review-field-original { font-size: 10px; color: var(--gray-500); margin-bottom: 8px; }
+
+        .review-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .review-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+        }
+
+        .review-footer {
+            padding: 16px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 8px;
+        }
+
+        .review-footer .btn { flex: 1; }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            padding: 10px 24px;
+        }
+
+        .footer-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .footer-left { font-size: 11px; color: var(--gray-500); }
+
+        .footer-center { display: flex; gap: 10px; }
+
+        .indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .indicator.success { background: var(--green-light); color: var(--green-dark); }
+        .indicator.warning { background: var(--amber-light); color: #b45309; }
+
+        .footer-right { display: flex; gap: 6px; }
+
+        .dl-btn {
+            padding: 6px 10px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dl-btn:hover:not(:disabled) { background: var(--gray-50); border-color: var(--gray-300); }
+        .dl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ==================== OVERLAYS ==================== */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.97);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .overlay.show { display: flex; }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .overlay-title {
+            margin-top: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .checklist { margin-top: 16px; text-align: left; }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            font-size: 11px;
+            color: var(--gray-400);
+            transition: all 0.3s;
+        }
+
+        .check-item.active { color: var(--primary); }
+        .check-item.done { color: var(--green); }
+
+        .check-circle {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+        }
+
+        .check-item.done .check-circle { background: var(--green); border-color: var(--green); color: white; }
+        .check-item.active .check-circle { animation: pulse 1s infinite; }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+        .progress-box { width: 180px; margin-top: 16px; }
+
+        .progress-labels { display: flex; justify-content: space-between; margin-bottom: 5px; }
+
+        .progress-label { font-size: 8px; color: var(--gray-400); }
+        .progress-label.active { color: var(--primary); font-weight: 600; }
+        .progress-label.done { color: var(--green); }
+
+        .progress-track {
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--green));
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+        .extracted-text {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            color: #000;
+            font-size: 14px;
+            border-radius: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">📄</div>
+                <div class="logo-text">
+                    <h1>DocXtract AI</h1>
+                    <span>Pre-Process • Extract • Structure • Validate</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="resetAll()" title="Reset All">🔄</button>
+                <button class="icon-btn" title="Settings">⚙️</button>
+                <button class="icon-btn" title="Help">❓</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main">
+        <div class="layout">
+            <!-- COLUMN 1: UPLOAD & QUEUE -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon">📤</div>
+                        <div class="card-title">Upload Documents</div>
+                    </div>
+                    <span class="card-badge" id="docCount">0</span>
+                </div>
+                <div class="card-body">
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Drop files or click to browse-----</div>
+                        <div class="upload-hint">Upload multiple documents</div>
+                        <div class="format-tags">
+                            <span class="format-tag">PDF</span>
+                            <span class="format-tag">JPG</span>
+                            <span class="format-tag">PNG</span>
+                            <span class="format-tag">TIFF</span>
+                            <span class="format-tag">DOCX</span>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.tiff,.docx" style="display:none">
+
+                    <!-- Batch Action Bar -->
+                    <div class="batch-bar" id="batchBar">
+                        <div class="batch-status" id="batchStatus">0 of 0 processed</div>
+                        <div class="batch-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="batchPreprocess()">✨ All</button>
+                            <button class="btn btn-primary btn-sm" onclick="batchExtract()">🔍 All</button>
+                            <button class="btn btn-outline btn-sm" onclick="clearBatch()">🗑️ Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Document Queue -->
+                    <div class="doc-queue" id="docQueue">
+                        <div class="empty-state" id="queueEmpty">
+                            <div class="empty-icon">📂</div>
+                            <div class="empty-text">No documents uploaded yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: PREVIEW WITH DOCUMENT INFO -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon">✨</div>
+                        <div class="card-title">Preview & Validation</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Empty State -->
+                    <div class="empty-state" id="previewEmpty">
+                        <div class="empty-icon">🖼️</div>
+                        <div class="empty-text">Select a document to preview</div>
+                    </div>
+
+                    <!-- Document Info Panel -->
+                    <div class="preview-doc-info" id="previewDocInfo">
+                        <div class="preview-doc-header">
+                            <div class="preview-doc-icon" id="previewDocIcon">📄</div>
+                            <div class="preview-doc-details">
+                                <h3 id="previewDocName">document.pdf</h3>
+                                <p id="previewDocMeta">2.4 MB • PDF • 3 pages</p>
+                            </div>
+                            <span class="doc-status status-uploaded" id="previewDocStatus">Uploaded</span>
+                        </div>
+                        <div class="preview-doc-actions">
+                            <button class="btn btn-secondary btn-sm" id="previewPreprocessBtn" onclick="extractSelected()">✨ Pre-Process</button>
+                            <button class="btn btn-primary btn-sm" id="previewExtractBtn" onclick="preprocessSelected()">🔍 Extract</button>
+                            <button class="btn btn-outline btn-sm" onclick="deleteSelected()">🗑️ Delete</button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Content -->
+                    <div class="preview-content hidden" id="previewContent">
+                        <div class="preview-toolbar">
+                            <div class="heatmap-toggle">
+                                <span>🔥 OCR Heatmap</span>
+                                <div class="toggle-switch" id="heatmapToggle" onclick="toggleHeatmap()"></div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn btn-outline btn-xs" onclick="zoomOut()">➖</button>
+                                <button class="btn btn-outline btn-xs" onclick="zoomIn()">➕</button>
+                            </div>
+                        </div>
+
+                        <div class="preview-image-container" id="previewImageContainer">
+                            <img id="previewImg" src="" alt="Document preview">
+                            
+                            <!-- Heatmap Overlay -->
+                            <div class="heatmap-overlay" id="heatmapOverlay">
+                                <div class="heatmap-region high" style="top:8%;left:10%;width:35%;height:6%;" data-text="Invoice Number: INV-23904" data-confidence="94" onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()" onclick="highlightField('invoice_number')"></div>
+                                <div class="heatmap-region high" style="top:15%;left:10%;width:25%;height:5%;" data-text="Date: 12-Aug-2025" data-confidence="97" onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()"></div>
+                                <div class="heatmap-region medium" style="top:25%;left:10%;width:50%;height:8%;" data-text="TechCorp Solutions Pvt Ltd" data-confidence="82" onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()" onclick="highlightField('seller_name')"></div>
+                                <div class="heatmap-region low" style="top:35%;left:10%;width:40%;height:5%;" data-text="GSTIN: 27AAACT1234A1ZV" data-confidence="68" onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()" onclick="highlightField('gstin')"></div>
+                                <div class="heatmap-region high" style="top:50%;left:10%;width:80%;height:20%;" data-text="Line Items Table" data-confidence="91" onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()"></div>
+                                <div class="heatmap-region high" style="top:75%;left:50%;width:35%;height:8%;" data-text="Grand Total: ₹1,82,900" data-confidence="96" onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()"></div>
+                            </div>
+
+                            <!-- Tooltip -->
+                            <div class="heatmap-tooltip" id="heatmapTooltip">
+                                <div class="tooltip-text" id="tooltipText">Text here</div>
+                                <div class="tooltip-confidence">
+                                    <span>Confidence:</span>
+                                    <div class="tooltip-bar"><div class="tooltip-bar-fill" id="tooltipBarFill"></div></div>
+                                    <span id="tooltipValue">94%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-legend">
+                            <div class="legend-item"><div class="legend-dot high"></div><span>High 90-100%</span></div>
+                            <div class="legend-item"><div class="legend-dot medium"></div><span>Medium 70-89%</span></div>
+                            <div class="legend-item"><div class="legend-dot low"></div><span>Low &lt;70%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preprocess Overlay -->
+                <div class="overlay" id="preprocessOverlay">
+                    <div class="spinner"></div>
+                    <div class="overlay-title">Enhancing document…</div>
+                    <div class="checklist">
+                        <div class="check-item" id="c1"><div class="check-circle">✓</div><span>Image Enhancement</span></div>
+                        <div class="check-item" id="c2"><div class="check-circle">✓</div><span>Noise Removal</span></div>
+                        <div class="check-item" id="c3"><div class="check-circle">✓</div><span>Contrast Adjustment</span></div>
+                        <div class="check-item" id="c4"><div class="check-circle">✓</div><span>Skew Correction</span></div>
+                        <div class="check-item" id="c5"><div class="check-circle">✓</div><span>Text Region Detection</span></div>
+                        <div class="check-item" id="c6"><div class="check-circle">✓</div><span>Resolution Upscaling</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: STRUCTURED OUTPUT -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon">📊</div>
+                        <div class="card-title">Structured Output</div>
+                    </div>
+                    <button class="btn btn-outline btn-xs hidden" id="reviewBtn" onclick="openReviewPanel()">⚠️ Review</button>
+                </div>
+                <div class="card-body">
+                    <div class="empty-state" id="outputEmpty">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">Extracted data will appear here</div>
+                    </div>
+
+                    <div class="output-container hidden" id="outputContainer">
+                        <div class="tabs">
+                            <button class="tab active" onclick="switchTab('structured')">Structured</button>
+                            <button class="tab" onclick="switchTab('raw')">Raw</button>
+                            <button class="tab" onclick="switchTab('json')">JSON</button>
+                            <button class="tab" onclick="switchTab('table')">Table</button>
+                        </div>
+
+                        <!-- Structured Tab -->
+                        <div id="processedImageBox" class="section hidden">
+                            <div class="section-title">🖼️ Processed Image</div>
+                            <img id="processedImg" style="max-width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+                            <pre id="processedText" class="extracted-text"></pre>
+                        </div>
+
+
+                        <!-- Raw Text Tab -->
+                        <div class="tab-content" id="tab-raw">
+                            <pre class="code-block raw-text">TAX INVOICE
+
+Invoice Number: INV-23904
+Date: 12-Aug-2025
+
+FROM:
+TechCorp Solutions Pvt Ltd
+GSTIN: 27AAACT1234A1ZV
+
+TO:
+GlobalTech Industries
+
+ITEMS:
+1. Enterprise License x 5 = ₹1,20,000
+2. Support Package x 1 = ₹15,000
+3. Training Hours x 10 = ₹20,000
+
+GRAND TOTAL: ₹1,82,900</pre>
+                        </div>
+
+                        <!-- JSON Tab -->
+                        <div class="tab-content" id="tab-json">
+                            <pre class="code-block json-view">{
+  <span class="json-key">"document_type"</span>: <span class="json-string">"invoice"</span>,
+  <span class="json-key">"invoice_number"</span>: <span class="json-string">"INV-23904"</span>,
+  <span class="json-key">"date"</span>: <span class="json-string">"2025-08-12"</span>,
+  <span class="json-key">"seller"</span>: {
+    <span class="json-key">"name"</span>: <span class="json-string">"TechCorp Solutions"</span>,
+    <span class="json-key">"gstin"</span>: <span class="json-string">"27AAACT1234A1ZV"</span>
+  },
+  <span class="json-key">"grand_total"</span>: <span class="json-number">182900</span>
+}</pre>
+                        </div>
+
+                        <!-- Table Tab -->
+                        <div class="tab-content" id="tab-table">
+                            <div class="table-view">
+                                <table>
+                                    <thead><tr><th>Field</th><th>Value</th><th>Conf.</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Invoice #</td><td>INV-23904</td><td><span class="field-confidence high">94%</span></td></tr>
+                                        <tr><td>Date</td><td>12-Aug-2025</td><td><span class="field-confidence high">97%</span></td></tr>
+                                        <tr><td>Seller</td><td>TechCorp Solutions</td><td><span class="field-confidence medium">82%</span></td></tr>
+                                        <tr><td>GSTIN</td><td>27AAACT1234A1ZV</td><td><span class="field-confidence low">68%</span></td></tr>
+                                        <tr><td>Total</td><td>₹1,82,900</td><td><span class="field-confidence high">96%</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extract Overlay -->
+                <div class="overlay" id="extractOverlay">
+                    <div class="spinner"></div>
+                    <div class="overlay-title">Extracting data…</div>
+                    <div class="progress-box">
+                        <div class="progress-labels">
+                            <span class="progress-label" id="p1">Read</span>
+                            <span class="progress-label" id="p2">Identify</span>
+                            <span class="progress-label" id="p3">Classify</span>
+                            <span class="progress-label" id="p4">Structure</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== REVIEW PANEL ==================== -->
+    <div class="review-panel" id="reviewPanel">
+        <div class="review-header">
+            <div class="review-title">⚠️ Review Fields</div>
+            <button class="icon-btn" onclick="closeReviewPanel()" style="width:32px;height:32px;font-size:14px;">✕</button>
+        </div>
+        <div class="review-body">
+            <div class="review-field">
+                <div class="review-field-header">
+                    <span class="review-field-name">Seller Name</span>
+                    <span class="field-confidence medium">⚠ 82%</span>
+                </div>
+                <div class="review-field-original">Extracted: TechCorp Solutions Pvt Ltd</div>
+                <input type="text" class="review-input" value="TechCorp Solutions Pvt Ltd">
+            </div>
+            <div class="review-field">
+                <div class="review-field-header">
+                    <span class="review-field-name">GSTIN</span>
+                    <span class="field-confidence low">❗ 68%</span>
+                </div>
+                <div class="review-field-original">Extracted: 27AAACT1234A1ZV</div>
+                <input type="text" class="review-input" value="27AAACT1234A1ZV">
+            </div>
+        </div>
+        <div class="review-footer">
+            <button class="btn btn-outline" onclick="closeReviewPanel()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveReviewChanges()">Save</button>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-left" id="footerLeft">No documents</div>
+            <div class="footer-center">
+                <div class="indicator success hidden" id="footerConfidence">✅ 88% Confidence</div>
+                <div class="indicator warning hidden" id="footerWarning">⚠️ 2 need review</div>
+            </div>
+            <div class="footer-right">
+                <button class="dl-btn" id="dlJson" onclick="downloadJSON()" disabled>📥 JSON</button>
+                <button class="dl-btn" id="dlCsv" onclick="downloadCSV()" disabled>📥 CSV</button>
+                <button class="dl-btn" id="dlZip" onclick="downloadZIP()" disabled>📥 ZIP</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+<script>
+    let documents = [];
+    let selectedIndex = -1;
+    let heatmapEnabled = false;
+    let zoomLevel = 1;
+
+    const icons = { 'application/pdf': '📄', 'image/jpeg': '🖼️', 'image/png': '🖼️', 'text/plain': '📝' };
+    const typeNames = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG', 'text/plain': 'TXT' };
+
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+    fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+        Array.from(files).forEach(file => {
+            const previewUrl = URL.createObjectURL(file);
+            documents.push({
+                file,
+                name: file.name,
+                size: formatSize(file.size),
+                type: file.type,
+                status: 'uploaded',
+                preprocessed: false,
+                extracted: false,
+                previewUrl,
+                outputUrl: null
+            });
+        });
+        renderQueue();
+
+        if (documents.length === 1) {
+            selectDocument(0);
+            // extractSelected();  // 👈 AUTO CALL BACKEND
+        }
+    }
+
+    function formatSize(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024, sizes = ['B','KB','MB','GB'];
+        const i = Math.floor(Math.log(bytes)/Math.log(k));
+        return parseFloat((bytes/Math.pow(k,i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function renderQueue() {
+        const queue = document.getElementById('docQueue');
+        const empty = document.getElementById('queueEmpty');
+
+        if (!queue || !empty) {
+            console.warn("Queue or empty state not found yet.");
+            return;
+        }
+
+        if (documents.length === 0) {
+            empty.style.display = 'flex';
+            queue.innerHTML = '';
+            queue.appendChild(empty);
+        } else {
+            empty.style.display = 'none';
+            queue.innerHTML = '<div class="doc-queue-title">📑 Document Queue</div>';
+
+            documents.forEach((doc, i) => {
+                const card = document.createElement('div');
+                card.className = `doc-card ${i === selectedIndex ? 'selected' : ''}`;
+                card.onclick = () => selectDocument(i);
+                card.innerHTML = `
+                    <div class="doc-row">
+                        <div class="doc-icon">${icons[doc.type] || '📄'}</div>
+                        <div class="doc-info">
+                            <div class="doc-name">${doc.name}</div>
+                            <div class="doc-meta">${doc.size} • ${typeNames[doc.type] || 'File'}</div>
+                        </div>
+                        <span class="doc-status status-${doc.status}">${capitalize(doc.status)}</span>
+                    </div>`;
+                queue.appendChild(card);
+            });
+        }
+
+        document.getElementById('docCount').textContent = documents.length;
+    }
+
+
+    function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+    function selectDocument(index) {
+        selectedIndex = index;
+        renderQueue();
+        const doc = documents[index];
+
+        document.getElementById('previewEmpty').style.display = 'none';
+        document.getElementById('previewDocInfo').classList.add('show');
+        document.getElementById('previewContent').classList.remove('hidden');
+
+        document.getElementById('previewDocIcon').textContent = icons[doc.type] || '📄';
+        document.getElementById('previewDocName').textContent = doc.name;
+        document.getElementById('previewDocMeta').textContent = `${doc.size} • ${typeNames[doc.type] || 'File'}`;
+
+        document.getElementById('previewImg').src = doc.previewUrl;
+
+        if (doc.extracted) showOutput();
+        else hideOutput();
+    }
+
+    function preprocessSelected() {
+        if (selectedIndex < 0) return;
+        documents[selectedIndex].status = 'preprocessing';
+        renderQueue();
+    }
+
+    async function extractSelected() {
+        if (selectedIndex < 0) return;
+
+        const doc = documents[selectedIndex];
+        doc.status = 'extracting';
+        renderQueue();
+
+        const formData = new FormData();
+        formData.append("image", doc.file);
+
+        try {
+            console.log("inside--")
+            const controller = new AbortController();
+            const res = await fetch("http://127.0.0.1:8000/upload", { method: "POST", body: formData, signal: controller.signal });
+            const data = await res.json();
+            console.log(data)
+
+            doc.outputUrl = data.output_url;
+            doc.extracted = true;
+            doc.status = 'extracted';
+            doc.extractedText = data.combined_text;
+            renderQueue();
+            selectDocument(selectedIndex);
+            showOutput();
+
+        } catch (err) {
+            console.error(err);
+            alert("Backend is still processing. Please wait...");
+            doc.status = 'error';
+            renderQueue();
+        }
+    }
+
+
+    // function finishExtract() {
+    //     documents[selectedIndex].extracted = true;
+    //     documents[selectedIndex].status = 'extracted';
+
+    //     // For now use same image as processed output
+    //     documents[selectedIndex].outputUrl = documents[selectedIndex].previewUrl;
+
+    //     renderQueue();
+    //     selectDocument(selectedIndex);
+    //     showOutput();
+    // }
+
+    function showOutput() {
+        document.getElementById('outputEmpty').style.display = 'none';
+        document.getElementById('outputContainer').classList.remove('hidden');
+
+        const img = documents[selectedIndex]?.outputUrl;
+        const openai_text = documents[selectedIndex]?.extractedText;
+        // console.log(openai_text)
+
+        if (img) {
+            document.getElementById('processedImg').src = img;
+            document.getElementById('processedText').innerText = openai_text || "";
+            document.getElementById('processedImageBox').classList.remove('hidden');
+        }
+    }
+
+
+    function hideOutput() {
+        document.getElementById('outputEmpty').style.display = 'flex';
+        document.getElementById('outputContainer').classList.add('hidden');
+        document.getElementById('processedImageBox').classList.add('hidden');
+    }
+    function hideInput() {
+        document.getElementById('previewImg').style.display = 'flex';
+        document.getElementById('previewImageContainer').classList.add('hidden');
+        document.getElementById('processedImageBox').classList.add('hidden');
+    }
+
+    function deleteSelected() {
+        if (selectedIndex < 0) return;
+        documents.splice(selectedIndex,1);
+        selectedIndex = Math.min(selectedIndex, documents.length-1);
+        renderQueue();
+        if (documents.length === 0) hideOutput();
+        if (documents.length === 0) hideInput();
+    }
+
+    function resetAll(){
+        documents=[];
+        selectedIndex=-1;
+        renderQueue();
+        hideOutput();
+        fileInput.value='';
+    }
+</script>
+
+</body>
+</html>
