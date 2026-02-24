@@ -4,23 +4,23 @@
 
 ---
 
-## 🚀 Overview
+##  Overview
 
 This system allows users to:
 
-- 📤 Upload PDF or image documents
-- ⚙️ Enhance document quality (Deblur + Super Resolution)
-- 🔎 Extract text using AI-powered Vision OCR
-- 💾 Store metadata and extracted text in MySQL
-- 📂 Select single or multiple documents
-- 💬 Chat with documents using real-time streaming LLM
-- 📊 Track document processing status
+- 1 Upload PDF or image documents
+- 2 Enhance document quality (Deblur + Super Resolution)
+- 3 Extract text using AI-powered Vision OCR
+- 4 Store metadata and extracted text in MySQL
+- 5 Select single or multiple documents
+- 6 Chat with documents using real-time streaming LLM
+- 7 Track document processing status
 
 The platform combines **Computer Vision**, **Deep Learning**, **OCR**, and **LLM-based reasoning** into a unified, scalable architecture.
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 ```
 User Upload
@@ -44,7 +44,7 @@ Streaming LLM Chat (GPT-4o)
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Layer | Technology |
 |-------|------------|
@@ -60,7 +60,7 @@ Streaming LLM Chat (GPT-4o)
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 DE-GAN/
@@ -88,7 +88,7 @@ DE-GAN/
 
 ---
 
-## 🗄️ Database Schema
+##  Database Schema
 
 ### Table: `common`
 Stores document metadata and processing results.
@@ -124,15 +124,15 @@ CREATE TABLE querries (
 
 ---
 
-## 🌐 API Endpoints
+##  API Endpoints
 
-### 📤 Upload Document
+###  Upload Document
 **`POST /upload`**
 - Saves file locally
 - Inserts metadata in DB
 - Sets `status = uploaded`
 
-### ⚙️ Preprocess Document
+###  Preprocess Document
 **`POST /preprocess/{doc_id}`**
 - Convert PDF → Images
 - Run DE-GAN (Deblur)
@@ -141,23 +141,23 @@ CREATE TABLE querries (
 - Update `preproc_path`
 - Set `status = preprocessed`
 
-### 🔎 OCR Extraction
+###  OCR Extraction
 **`POST /ocr/{doc_id}`**
 - Load enhanced file
 - Extract text using OpenAI Vision
 - Save text in DB
 - Set `status = extracted`
 
-### 📄 List Documents
+###  List Documents
 **`GET /documents`**
 
-### 📥 Retrieve File
+###  Retrieve File
 ```
 GET /retrieve/{doc_id}/file?file_type=output
 GET /retrieve/{doc_id}/file?file_type=preproc
 ```
 
-### 💬 Chat with Documents
+###  Chat with Documents
 **`POST /chat`**
 
 **Request Body:**
@@ -177,7 +177,7 @@ GET /retrieve/{doc_id}/file?file_type=preproc
 
 ---
 
-## 🔄 Real-Time Streaming
+##  Real-Time Streaming
 
 ```python
 return StreamingResponse(generator(), media_type="text/event-stream")
@@ -187,7 +187,7 @@ Frontend receives incremental tokens in real time.
 
 ---
 
-## 📌 Features
+##  Features
 
 - ✔ Multi-page PDF support
 - ✔ Parallel document enhancement
@@ -200,7 +200,7 @@ Frontend receives incremental tokens in real time.
 
 ---
 
-## ⚙️ Installation
+##  Installation
 
 ### 1. Install Dependencies
 
@@ -221,7 +221,7 @@ Swagger UI available at: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs
 
 ---
 
-## ⚠️ Requirements
+##  Requirements
 
 - Python 3.10+
 - MySQL running with `doc_man` schema
@@ -230,7 +230,7 @@ Swagger UI available at: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs
 
 ---
 
-## 🚀 Future Improvements
+##  Future Improvements
 
 - Vector Database (RAG integration)
 - Background processing queue
@@ -240,7 +240,7 @@ Swagger UI available at: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs
 
 ---
 
-## 👨‍💻ّ Author
+##  Author
 
 **Talib Hussain Ansari**  
 AI Engineer | Document Intelligence Systems
