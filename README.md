@@ -39,7 +39,7 @@ Save Extracted Text
     ↓
 User Selects Documents
     ↓
-Streaming LLM Chat (GPT-4o)
+Streaming LLM Chat (LLAMA 3.2(open source))
 ```
 
 ---
@@ -52,10 +52,10 @@ Streaming LLM Chat (GPT-4o)
 | Database | MySQL |
 | Enhancement | DE-GAN + RealESRGAN |
 | OCR | OpenAI GPT-4o Vision |
-| Chat LLM | OpenAI GPT-4o |
+| Chat LLM | LLAMA 3.2 |
 | Streaming | FastAPI StreamingResponse |
 | PDF Handling | PyMuPDF |
-| Image Processing | OpenCV |
+| Image Processing | ocr |
 | Server | Uvicorn |
 
 ---
@@ -223,20 +223,17 @@ Swagger UI available at: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs
 
 ##  Requirements
 
-- Python 3.10+
+- Python 3.12.12+
 - MySQL running with `doc_man` schema
 - RealESRGAN weights inside `/weights`
-- OpenAI API key configured
+- OpenAI API key configured( I have used open source model name LLAMA 3.2)
 
 ---
 
 ##  Future Improvements
-
-- Vector Database (RAG integration)
 - Background processing queue
 - User authentication & role-based access
 - Cloud deployment
-- Document embeddings & semantic search
 
 ---
 
